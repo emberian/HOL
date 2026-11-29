@@ -665,7 +665,10 @@ val (log_term, log_thm, log_clear,
       val _ = log_command "pop"
       val _ = app (fn _ => log_command "hdTl") nvars
       val _ = log_command "pop"
-      val _ = app (ignore o save_dict o OConst o #1) (rev nvars)
+      (* the stack now holds the new constants, the last one on top; "def"
+         only peeks, so each constant must be popped once it is stored *)
+      val _ = app (fn (c,_) => (ignore (save_dict (OConst c));
+                                log_command "pop")) (rev nvars)
       val _ = log_num k
       val _ = log_command "ref"
       in () end
