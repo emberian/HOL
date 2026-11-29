@@ -1313,21 +1313,24 @@ fun work() =
                             if fromFile (filepart tgt) = n then tgt :: A else A
                           end
                       val candidates = HM_DepGraph.fold foldthis depgraph []
-                      (* An article of a theory of this directory is only
-                         in the graph if the Holmakefile names it; one asked
-                         for on the command line is added below. *)
-                      fun own_article () =
-                          case toFile n of
-                              ART (RawArticle t) =>
-                              OS.FileSys.access (t ^ "Script.sml", [])
-                            | ART (ProcessedArticle t) =>
-                              OS.FileSys.access (t ^ "Script.sml", [])
-                            | _ => false
+                      (* Under the logging kernel, the article of a theory
+                         of this directory: it is in the graph only if the
+                         Holmakefile names it, so one asked for on the
+                         command line is added below.  It is preferred to a
+                         same-named article of an included directory. *)
+                      val own_article =
+                          kernelid () = "otknl" andalso
+                          (case toFile n of
+                               ART (RawArticle t) =>
+                               exists_readable (t ^ "Script.sml")
+                             | ART (ProcessedArticle t) =>
+                               exists_readable (t ^ "Script.sml")
+                             | _ => false)
                     in
+                      if own_article then SOME (filestr_to_tgt n) else
                       case candidates of
                           [] =>
-                          if own_article () then SOME (filestr_to_tgt n)
-                          else if isSome (OS.Path.ext n) then
+                          if isSome (OS.Path.ext n) then
                             maybe_die ("Can't make sense of target " ^ n)
                           else
                             (case resolve_tgtname false (n ^ ".uo") of
@@ -1349,8 +1352,9 @@ fun work() =
                     end
                 end
             val targets = List.mapPartial (resolve_tgtname true) xs
-            (* targets no directory scan produced (articles) get their nodes
-               here, as a Holmakefile rule naming them would give them *)
+            (* an article no directory scan produced gets its node here, as a
+               Holmakefile rule naming it would give it; any other target
+               missing from the graph is reported as before *)
             val depgraph =
                 let
                   val {pres, incs} = local_incinfo
@@ -1360,9 +1364,10 @@ fun work() =
                 in
                   List.foldl
                     (fn (t, g) =>
-                        case HM_DepGraph.target_node g t of
-                            SOME _ => g
-                          | NONE => #1 (build_depgraph empty_cdset incinfo t g))
+                        case (HM_DepGraph.target_node g t, hm_target.filepart t) of
+                            (NONE, ART _) =>
+                            #1 (build_depgraph empty_cdset incinfo t g)
+                          | _ => g)
                     depgraph targets
                 end
             val depgraph =
