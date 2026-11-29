@@ -184,12 +184,32 @@ val (log_term, log_thm, log_clear,
     in () end
   end
 
+  (* A deleted constant or type is renamed "old<n>->name<-old" by the
+     kernel (Globals.old); its article name is the name it was defined
+     with.  Names not of that form are left alone: the abstraction and
+     representation constants of a type are named by the logger itself
+     and are never renamed. *)
+  fun strip_old s = let
+    open Substring
+    val full_s = full s
+  in
+    if String.isPrefix "old" s andalso String.isSuffix "<-old" s then
+      let
+        val (digits, rest) = splitl Char.isDigit (triml 3 (trimr 5 full_s))
+      in
+        if size digits > 0 andalso isPrefix "->" rest then string (triml 2 rest)
+        else s
+      end
+    else s
+  end
+
   fun log_type ty = let
     val ob = OType ty
   in if saved ob then () else let
     open Feedback
     val _ = let
       val {Thy,Args,Tyop} = Type.dest_thy_type ty
+      val Tyop = if Type.uptodate_type ty then Tyop else strip_old Tyop
       val _ = log_tyop {Thy=Thy,Tyop=Tyop}
       val _ = log_list log_type Args
       val _ = log_command "opType"
@@ -215,12 +235,6 @@ val (log_term, log_thm, log_clear,
     in () end
   end
 
-  fun strip_old s = let
-    open Substring
-    val s = triml 3 (trimr 5 (full s))
-    val (_,s) = splitl Char.isDigit s
-    val s = triml 2 s
-  in string s end
 
   fun log_term tm = let
     val ob = OTerm tm
