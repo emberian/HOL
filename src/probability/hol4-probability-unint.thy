@@ -46,6 +46,7 @@ martingale {
 probability {
   import: sigma-algebra
   import: measure
+  import: real-borel
   import: borel
   import: lebesgue
   import: martingale
