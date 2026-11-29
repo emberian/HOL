@@ -3,6 +3,14 @@
 This is the distribution directory for HOL4.
 See http://hol-theorem-prover.org for online resources.
 
+## About this fork's `otknl-export` branch
+
+This branch keeps HOL4's OpenTheory proof-logging kernel (`bin/build --otknl`)
+working far enough to export the theories that CakeML's Pancake semantics rests
+on as OpenTheory articles, so that an independent article checker can replay
+them. Each commit is a self-contained fix meant to be upstreamable; the branch
+otherwise tracks `develop`.
+
 ## Installation
 
 See the [HOL homepage](http://hol-theorem-prover.org#get) for more
