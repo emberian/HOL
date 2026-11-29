@@ -9,7 +9,7 @@ main {
   import: topology
   import: wellorder
   import: permutes
-  import: ordinalBasic
+  import: ordinal-basic
 }
 wellorder {
   article: "../wellorder.ot.art"
@@ -22,7 +22,7 @@ cardinal {
   import: permutes
   article: "../cardinal.ot.art"
 }
-ordinalBasic {
+ordinal-basic {
   import: wellorder
   import: cardinal
   article: "../ordinalBasic.ot.art"
@@ -35,6 +35,6 @@ ordinal {
   import: wellorder
   import: cardinal
   import: topology
-  import: ordinalBasic
+  import: ordinal-basic
   article: "ordinal.ot.art"
 }
