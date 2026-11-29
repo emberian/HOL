@@ -15,6 +15,7 @@ structure FileSys = HOLFileSys
 
    The set of files that contribute to the hash is exactly the set the
    --cachekey CLI option uses: all direct dependencies of the target,
+   together with the kernel id (Holmake_tools.kernelid), and
    with the following normalisations:
      - .uo/.ui of Theory files are replaced by the corresponding .dat
        (the actual theory content);
@@ -110,6 +111,8 @@ fun compute_for_deps raw_deps =
             val tmpfile = OS.FileSys.tmpName ()
             val _ = let val out = TextIO.openOut tmpfile
                     in
+                      (* theories built by different kernels never share a key *)
+                      TextIO.output (out, "kernel:" ^ kernelid () ^ "\n");
                       List.app (fn h => TextIO.output (out, h)) dep_hashes;
                       TextIO.closeOut out
                     end

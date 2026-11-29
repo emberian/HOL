@@ -242,13 +242,16 @@ fun make_build_command (buildinfo : HM_Cline.t buildinfo_t) = let
   val jobs = #jobs (#core optv)
   val time_limit = #time_limit optv
   val maxheap = #maxheap optv
-  (* The theory cache stores only Theory.{sml,sig,dat}, and its keys do not
-     record the kernel.  Under the OpenTheory logging kernel a cache hit
-     would skip running the script, so no proof article (.art) is written
-     and the theory may come from a build with another kernel: never use
-     the cache there. *)
-  val cache_dir = if Holmake_tools.kernelid () = "otknl" then NONE
-                  else #cache_dir (#core optv)
+  (* The theory cache stores only Theory.{sml,sig,dat}.  Under a kernel that
+     writes more while a script runs (the OpenTheory logging kernel's proof
+     articles, the tracing kernel's .tr.gz traces) a cache hit would skip the
+     script and lose that output, so use the cache only with the kernels whose
+     scripts write nothing else.  An unknown or missing kernel id (e.g. after
+     bin/build clean) also turns it off. *)
+  val cache_dir =
+      if List.exists (fn k => k = Holmake_tools.kernelid ()) ["stdknl", "expk"] then
+        #cache_dir (#core optv)
+      else NONE
   val chatty = if jobs = 1 then #chatty outs else (fn _ => ())
   val info = if jobs = 1 then #info outs else (fn _ => ())
 
