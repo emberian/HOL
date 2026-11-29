@@ -1,9 +1,1 @@
 INCLUDES = $(dprot $(HOLDIR)/src/coalgebras)
-
-# Under the logging kernel, `Holmake artfiles` writes the article of every theory
-# here; `Holmake <thy>.ot.art` writes one.
-ifeq ($(KERNELID),otknl)
-ARTFILES = $(patsubst %Script.sml,%.ot.art,$(wildcard *Script.sml))
-artfiles: $(ARTFILES)
-.PHONY: artfiles
-endif

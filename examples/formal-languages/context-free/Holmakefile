@@ -15,11 +15,3 @@ context-free-test.log: selftest.exe
 endif
 
 EXTRA_CLEANS = selftest.exe context-free-test.log
-
-# Under the logging kernel, `Holmake artfiles` writes the article of every theory
-# here; `Holmake <thy>.ot.art` writes one.
-ifeq ($(KERNELID),otknl)
-ARTFILES = $(patsubst %Script.sml,%.ot.art,$(wildcard *Script.sml))
-artfiles: $(ARTFILES)
-.PHONY: artfiles
-endif

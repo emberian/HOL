@@ -12,10 +12,11 @@ them. Each commit is a self-contained fix meant to be upstreamable; the branch
 otherwise tracks `develop`.
 
 Under the logging kernel, every theory script `<thy>Script.sml` can also be
-built into its article `<thy>.ot.art`: `Holmake <thy>.ot.art` in the script's
-directory. Holmake only knows that target in directories whose Holmakefile
-names it (an `artfiles` or `all` rule under `ifeq ($(KERNELID),otknl)`); this
-branch adds such rules to the directories the Pancake semantics needs.
+built into its article `<thy>.ot.art` with `Holmake <thy>.ot.art` in the
+script's directory, whether or not its Holmakefile names the article. Do this
+only in directories built after the kernel stage: run by hand in a
+kernel-stage directory (`tools/sequences/kernel`), Holmake rebuilds the
+theories there against the HOL heap, which fails and deletes their outputs.
 
 ## Installation
 
