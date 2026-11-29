@@ -23,13 +23,14 @@ selftest_sos.exe: selftest_sos.uo SOSLib.uo
 EXTRA_CLEANS = selftest.exe selftest_sos.exe real-selftest.log sos-selftest.log
 
 ifeq ($(KERNELID),otknl)
-BARE_THYS = realax real intreal real_sigma metric nets
+BARE_THYS = realax real_arith real intreal real_sigma metric nets
 
 base-theorems.art:
 	opentheory info --theorems -o $@ real-1.61
 	touch $(HOLOBJDIR)/base-theorems.ui $(HOLOBJDIR)/base-theorems.uo
 
-hol4-real-unint.art: hol4-real-unint.thy $(patsubst %,%.ot.art,$(BARE_THYS))
+hol4-real-unint.art: hol4-real-unint.thy $(patsubst %,%.ot.art,$(BARE_THYS)) \
+                     ../pred_set/src/iterate.ot.art
 	opentheory info --article -o $@ $<
 
 hol4-real-unsat.art: hol4-real-unsat.thy hol4-real-unint.art ../opentheory/hol4.int
