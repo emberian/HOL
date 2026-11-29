@@ -35,6 +35,7 @@ sig
   val collapse_bslash_lines : string -> string
   val realspace_delimited_fields : string -> string list
   val kernelid_fname : string
+  val kernelid : unit -> string
   val concatWithf : ('a -> string) -> string -> 'a list -> string
 
   (* exceptions *)

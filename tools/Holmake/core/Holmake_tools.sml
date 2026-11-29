@@ -95,6 +95,18 @@ in
 end
 
 val kernelid_fname = Path.concat(HOLDIR, ".kernelidstr")
+(* the kernel this HOL was configured with ("stdknl", "otknl", ...), or ""
+   when .kernelidstr is missing *)
+fun kernelid () =
+    let
+      val strm = openIn kernelid_fname
+      val s =
+          case inputLine strm of
+              NONE => ""
+            | SOME s => hd (String.tokens Char.isSpace s) handle Empty => ""
+    in
+      s before closeIn strm
+    end handle IO.Io _ => ""
 fun checkterm pfx s =
     if TERM_isANSI () then pfx ^ s ^ "\027[0m"
     else s

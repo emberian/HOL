@@ -406,17 +406,7 @@ in
 end
 
 fun base_environment () = let
-  val kernelid =
-      let
-        val strm = openIn Holmake_tools.kernelid_fname
-        val s =
-            case inputLine strm of
-                NONE => ""
-              | SOME s => hd (String.tokens Char.isSpace s) handle Empty => ""
-
-      in
-        s before closeIn strm
-      end handle IO.Io _ => ""
+  val kernelid = Holmake_tools.kernelid ()
 in
   Binarymap.insert(base_environment0, "KERNELID", [LIT kernelid])
 end
