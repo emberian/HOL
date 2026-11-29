@@ -18,3 +18,7 @@ pattern-selftest.log: selftest.exe
 	$(tee ./selftest.exe 2>&1, $@)
 
 endif
+
+ifeq ($(KERNELID),otknl)
+all: $(patsubst %Script.sml,%.ot.art,$(wildcard *Script.sml))
+endif
